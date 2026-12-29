@@ -3,43 +3,30 @@ const $=id=>document.getElementById(id),q=s=>document.querySelector(s),fmt=n=>n.
 const fields=[['count','已报价次数',0],['sec','剩余秒数',30],['n','采购数量 / 头',150],['kg','均重 / kg',120],['sell','结算价 / 元每 kg',12.73],['loss','损耗率 / %',2],['fee','运杂费 / 元',3600],['cash','可用资金 / 元',230000],['min','利润底线 / 元',3000]]
 for(const [id,title,val] of fields)q('.fields').insertAdjacentHTML('beforeend','<label>'+title+'<input type="number" step="any" id="'+id+'" value="'+val+'"></label>')
 const num=id=>Number($(id).value)
-let historyRows=[],timer=null,deadline,revision=null,busy=false
+let historyRows=[],timer=null,deadline
 const inputData=()=>Object.fromEntries('platform count sec n kg sell loss fee cash min price'.split(' ').map(k=>[k,$(k).value]))
 function evaluateBid(){return evaluateQuote(inputData())}
-function tickToggle(){request(timer?'pause':'start')}
-function commit(){sync();if(!evaluateBid().why)request('bid')}
-function resetDemo(){request('reset')}
-function applyState(data){
+function tickToggle(){send(timer?'pause':'start',inputData())}
+function commit(){sync();if(!$('submitBid').disabled)send('bid',inputData())}
+function resetDemo(){
+ if((data.lock||data.params)&&!confirm('开启新一轮？本轮不能再继续，已保存的历史记录将保留。'))return
+ send('reset',{})
+}
+function bidView(){
  stop()
- revision=data.revision
- $('params').reset();$('price').value='12.08'
- if(data.params)for(const [k,v] of Object.entries(data.params))$(k).value=v
+ for(const [k,v] of Object.entries(draft))$(k).value=v
  $('platform').disabled=!!data.params
  $('count').readOnly=$('sec').readOnly=!!data.params
- if(data.deadline_ms>Date.now()){
+ if(data.deadline_ms>Date.now()&&!data.ship){
   deadline=data.deadline_ms;timer=setInterval(sync,200);$('clock').textContent='暂停倒计时'
  }
- $('connection').textContent='MySQL 已连接 · 第 '+data.round_no+' 轮'
  historyRows=data.rows.map(r=>[new Date(r.created_at).toLocaleString('zh-CN'),r.round_no,r.platform,r.attempt,Number(r.price).toFixed(r.platform==='天邦'?2:4),r.profit,r.before_sec+' → '+r.after_sec])
- showLog()
+ $('nextStep').hidden=!data.lock
+ $('nextStep').textContent=data.ship?'查看结算复盘 →':'按已确认报价 '+(data.lock?.price||'')+' 元/kg 申报 →'
+ $('status').textContent=''
+ $('clock').disabled=!!data.ship
+ showLog();update()
 }
-async function request(action){
- if(busy||revision===null&&action!=='state')return
- busy=true
- const body=JSON.stringify({revision,input:inputData()})
- document.querySelector('main').inert=true
- try{
-  const res=await fetch('/api/'+action,action==='state'?{}:{method:'POST',headers:{'Content-Type':'application/json'},body})
-  const data=await res.json()
-  if(!res.ok)throw Error(data.error)
-  applyState(data)
-  $('status').textContent=action==='bid'?'本次报价已保存至 MySQL':action==='reset'?'已开启新一轮，历史记录保留':''
- }catch(e){
-  $('status').textContent=e.message+'。请刷新页面核对最新记录。'
-  $('connection').textContent='操作未完成 · 请刷新'
- }finally{busy=false;document.querySelector('main').inert=false;update()}
-}
-
 function chart(x){
 const a=q('.plot'),v=+x.raw,floor=+$('min').value,range=Math.max(.04,Math.min(.15,Math.abs(v-x.max)+.02)),left=Math.max(0,v-range),right=v+range
 const profit=n=>x.base-n*x.w,Y=n=>21+(profit(left)-n)/(profit(left)-profit(right))*126,X=n=>70+(n-left)/(right-left)*482
@@ -55,21 +42,30 @@ q('.legend').innerHTML='<span style="color:var(--bad)">┄ 利润底线 ¥ '+fmt
 }
 function update(){
 const x=evaluateBid(),cash=+$('cash').value
+if(data.ship)x.why='本轮已申报，重新竞价请开启新一轮'
+else if(num('n')>batch.n)x.why='本批最多采购 '+batch.n+' 头'
 q('.stats').innerHTML=[['最高可报价',x.max>0?'¥ '+x.max.toFixed(x.d):'无可行价',x.p+' · 元/kg'],['预计净利润','¥ '+fmt(x.profit),'扣除损耗及运费'],['利润余量',(x.margin>0?'+':'')+fmt(x.margin),'相对利润底线 · 元'],['资金占用',cash?(100*x.buy/cash).toFixed(1)+'%':'无资金','预算 ¥ '+cash.toLocaleString()]].map(([t,v,l],i)=>'<div class="metric"><span>'+t+'</span><strong'+(i===2&&x.margin<0?' style="color:var(--bad)"':'')+'>'+(x.valid?v:'—')+'</strong><small>'+l+'</small>'+icons[i]+'</div>').join('')
 q('.rule').textContent={天邦:'半暗标 · 限 3 次，按分报价，不延时。',牧原:'明标 · 剩余 1–30 秒时出价延长 60 秒。',德康:'明标 · 需人工核对底价与延时规则。'}[x.p]||'明标 · 剩余 1–300 秒时出价延长 300 秒。'
 $('time').textContent=String(Math.floor(x.s/60)).padStart(2,'0')+':'+String(x.s%60).padStart(2,'0')
 q('.notice').className='notice'+(x.why?' bad':'')
 q('.notice').textContent=x.why||((x.max-Number(x.raw))<.009999?'已接近限价 · 再加一分将超限':'允许出价 · 还可加 '+(x.max-Number(x.raw)).toFixed(x.d)+' 元/kg')
 q('.summary').innerHTML=[['采购货款','¥ '+fmt(x.buy)],['预计到厂收入','¥ '+fmt(x.income)],['出价后余时',x.why?'—':x.next+' 秒']].map(([k,v])=>'<div>'+k+'<b>'+(x.valid?v:'—')+'</b></div>').join('')
-q('.primary').disabled=!!x.why||busy||revision===null;chart(x)
+$('submitBid').disabled=!!x.why||busy||revision===null;chart(x)
 const {valid,w,income,base}=x
 $('formula').textContent=valid?'总重 '+fmt(w)+' kg，预计收入 '+fmt(income)+' 元。利润限价 '+((base-num('min'))/w).toFixed(5)+' 元/kg，资金限价 '+(num('cash')/w).toFixed(5)+' 元/kg。':'请先完善输入。'
 }
 function stop(){clearInterval(timer);timer=null;$('clock').textContent='开始倒计时'}
 function sync(){if(timer){$('sec').value=Math.max(0,Math.ceil((deadline-Date.now())/1000));if(!num('sec'))stop();update()}}
-function stepBid(n){const a=num('price');if(!Number.isFinite(a))return;$('price').value=Math.max(.0001,a+n*.01).toFixed(Math.round(a*10000)%100?4:2);update()}
-function setMax(){const x=evaluateBid();if(x.valid&&x.max>0)$('price').value=x.max.toFixed(x.d);update()}
+function stepBid(n){const a=num('price');if(!Number.isFinite(a))return;$('price').value=Math.max(.0001,a+n*.01).toFixed(Math.round(a*10000)%100?4:2);editBid()}
+function setMax(){const x=evaluateBid();if(x.valid&&x.max>0)$('price').value=x.max.toFixed(x.d);editBid()}
 function showLog(){$('logs').innerHTML='';for(const r of historyRows){const tr=$('logs').insertRow();for(const v of r)tr.insertCell().textContent=v}if(!historyRows.length)$('logs').innerHTML='<tr><td colspan="7" class="center sub">暂无记录，确认模拟出价后将显示在这里。</td></tr>'}
 function downloadLog(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff时间,轮次,平台,次数,报价,利润,余秒变化\n'+historyRows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='金鸣起-模拟报价记录.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
-document.addEventListener('input',e=>{if(['platform','sec'].includes(e.target.id))stop();if(e.target.id==='platform')$('count').value=0;$('status').textContent='';update()})
-request('state')
+function editBid(){
+ Object.assign(draft,inputData())
+ saveDraft()
+ update()
+}
+$('auction').addEventListener('input',e=>{
+ if(e.target.id==='platform')$('count').value=0
+ editBid()
+})

@@ -1,6 +1,6 @@
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
-$url='http://127.0.0.1:18736'
+$url='http://127.0.0.1:18738'
 if(!(Test-Path 'node_modules\mysql2')){npm.cmd ci --omit=dev;if($LASTEXITCODE){throw 'npm ci failed'}}
 & "$PSScriptRoot\mysql.ps1"
 function Test-BidWeb {

@@ -1,5 +1,7 @@
 $ErrorActionPreference='Stop'
 $base=$env:HEMU_MYSQL_HOME
+$hint=Join-Path $env:LOCALAPPDATA "HemuBidMySQL\mysql-home.txt"
+if(!$base -and (Test-Path $hint)){$base=Get-Content $hint -First 1}
 if(!$base){$base=Join-Path $env:ProgramFiles 'MySQL\MySQL Server 5.7'}
 $homeDir=Join-Path $env:LOCALAPPDATA 'HemuBidMySQL'
 $cfg="$homeDir\db.json"
