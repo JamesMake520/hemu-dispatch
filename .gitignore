@@ -1,0 +1,13 @@
+node_modules/
+.env*
+*.log
+*.png
+*.json
+!package.json
+!package-lock.json
+*.local
+init.sql
+data/
+测试记录.md
+*.zip
+

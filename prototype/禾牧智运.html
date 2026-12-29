@@ -1,0 +1,269 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>禾牧智运 · 生猪调运决策平台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f6;color:#172f2b;font:14px/1.55 "Microsoft YaHei",sans-serif;--side:212px;--green:#008763}button,input,select{font:inherit;color:inherit;border:1px solid #dce5e2;border-radius:8px;background:white;padding:8px 13px;max-width:100%}button,select{cursor:pointer}button:hover{filter:brightness(.96);border-color:#72ad99}button:disabled{opacity:.55;cursor:default}button,.flex,.between,.primary{display:inline-flex;align-items:center;gap:9px}.between{display:flex;justify-content:space-between;flex-wrap:wrap}.primary{background:#008461;color:white;border-color:transparent;font-weight:600}.icon{width:18px;height:18px;vertical-align:middle;flex:none}aside{position:fixed;inset:0 auto 0 0;width:var(--side);background:linear-gradient(165deg,#0e3933,#092e2b);color:white;padding:26px 15px 18px;display:flex;flex-direction:column;overflow:auto}.brand{display:flex;align-items:center;gap:10px;padding:0 10px 34px;font-size:21px;font-weight:bold;letter-spacing:1px}.brand small{display:block;font:10px Arial;letter-spacing:2px;color:#a2c5bb;margin-top:2px}aside button{width:100%;border:none;background:none;color:#bfd5cf;padding:13px 17px;margin-bottom:5px;gap:14px;font-size:15px}aside button:hover{background:#ffffff12}aside button.active{color:white;background:#008664;font-weight:bold}aside small.label{color:#82a59e;margin:18px 17px 12px;font-size:12px}.bottom{margin-top:auto;padding-top:30px}.profile{padding:20px 8px 0;border-top:1px solid #ffffff20;display:flex;align-items:center;gap:11px}.avatar{background:#d4f5db;color:#145743;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;font-weight:bold}
+main{margin-left:var(--side)}header{height:66px;padding:0 32px;background:white;border-bottom:1px solid #e6ece9}header .flex{gap:16px}#view{padding:24px 32px 38px;max-width:1660px;margin:auto}h1,h2,h3,p{margin:0}h1{font-size:25px}h2{font-size:17px}h3{font-size:16px}.muted{color:#748681}.green{color:#008461}.red{color:#d45646}.panel{background:white;border:1px solid #e2ebe7;border-radius:14px;padding:22px;box-shadow:0 2px 4px #123b2803;min-width:0}.grid2,.metrics,.plots{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:repeat(4,1fr)}.metric{position:relative;padding:18px 20px}.metric strong{font:600 30px/1.5 Arial;letter-spacing:-.8px}.metric small{font-size:12px}.badge{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:10px}.plots{grid-template-columns:1.65fr 1fr;margin:18px 0}.plots .panel{padding:18px 22px}.seg{background:#f2f6f5;padding:3px;border-radius:8px}.seg button{font-size:12px;background:none;border:none;padding:5px 10px;color:#667a74}.seg .on{background:white;color:#007956;box-shadow:0 1px 4px #102c2520}.bar{height:9px;background:#edf3f1;border-radius:8px;overflow:hidden}.bar div{height:100%;border-radius:8px}.rank{display:grid;grid-template-columns:54px 1fr 74px;align-items:center;gap:10px;margin-top:19px}.rank b{text-align:right;font:600 15px Arial}.pill{font-size:12px;border-radius:6px;padding:5px 9px;color:#008360;background:#e6f7ef;white-space:nowrap}.link{border:none;background:none;color:#008461;padding:4px;font-weight:600;font-size:13px}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px;text-align:left}th,td{padding:13px 14px;border-bottom:1px solid #edf1ef}th{background:#f6f9f8;color:#667a74;font-weight:500}tr:last-child td{border:none}tbody tr:hover{background:#f9fcfb}.scroll{overflow:auto}dialog{border:none;border-radius:16px;padding:28px;width:420px;max-width:94vw;color:inherit}dialog::backdrop{background:#082a2760}#msg{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#143d34;color:white;border-radius:10px;padding:12px 20px;z-index:9}#msg:empty{display:none}.mobile{display:none}
+@media(max-width:1150px){body{--side:176px}.brand{font-size:17px;padding-inline:0}#view,header{padding-inline:18px}.metrics,.plots{gap:10px}.metric{padding:14px}.spark{display:none}}
+@media(max-width:940px){body{--side:0px}aside{display:none}body.open aside{display:flex;width:210px;z-index:5;box-shadow:0 0 0 100vw #13292366}.mobile{display:inline-flex}.metrics{grid-template-columns:1fr 1fr}.plots,.grid2{grid-template-columns:1fr}.desktop{display:none}.panel{overflow:auto}.metric strong{font-size:24px}.metric{padding:11px}.metric .flex{font-size:12px;gap:5px}.badge{width:24px;height:24px}#view{padding:15px 10px}h1{font-size:21px}.plots .panel{padding:14px}header .flex{gap:8px}header{height:56px}.metric small{font-size:11px}}
+</style><body><aside></aside><main><header class="between"></header><div id="view"></div></main><dialog></dialog><div id="msg"></div><script>
+const vectors={"LayoutDashboard":"<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/>","ChartNoAxesCombined":"<path d=\"M12 16v5\"/><path d=\"M16 14.639V21\"/><path d=\"M20 10.656V21\"/><path d=\"m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15\"/><path d=\"M4 18.463V21\"/><path d=\"M8 14.656V21\"/>","Calculator":"<rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"6\" y2=\"6\"/><line x1=\"16\" x2=\"16\" y1=\"14\" y2=\"18\"/><path d=\"M16 10h.01\"/><path d=\"M12 10h.01\"/><path d=\"M8 10h.01\"/><path d=\"M12 14h.01\"/><path d=\"M8 14h.01\"/><path d=\"M12 18h.01\"/><path d=\"M8 18h.01\"/>","Gavel":"<path d=\"m14 13-8.381 8.38a1 1 0 0 1-3.001-3l8.384-8.381\"/><path d=\"m16 16 6-6\"/><path d=\"m21.5 10.5-8-8\"/><path d=\"m8 8 6-6\"/><path d=\"m8.5 7.5 8 8\"/>","Truck":"<path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\"/><path d=\"M15 18H9\"/><path d=\"M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/>","ClipboardCheck":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"m9 14 2 2 4-4\"/>","Boxes":"<path d=\"M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3z\"/><path d=\"m7 16.5-4.74-2.85\"/><path d=\"m7 16.5 5-3\"/><path d=\"M7 16.5v5.17\"/><path d=\"M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5z\"/><path d=\"m17 16.5-5-3\"/><path d=\"m17 16.5 4.74-2.85\"/><path d=\"M17 16.5v5.17\"/><path d=\"M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0z\"/><path d=\"M12 8 7.26 5.15\"/><path d=\"m12 8 4.74-2.85\"/><path d=\"M12 13.5V8\"/>","ChartSpline":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M7 16c.5-2 1.5-7 4-7 2 0 2 3 4 3 2.5 0 4.5-5 5-7\"/>","Wallet":"<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>","ArrowRight":"<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>","ChevronRight":"<path d=\"m9 18 6-6-6-6\"/>","Settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","CalendarDays":"<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"M8 13h.01\"/><path d=\"M12 13h.01\"/><path d=\"M16 13h.01\"/><path d=\"M8 17h.01\"/><path d=\"M12 17h.01\"/><path d=\"M16 17h.01\"/>","Bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>","ArrowLeftRight":"<path d=\"M8 3 4 7l4 4\"/><path d=\"M4 7h16\"/><path d=\"m16 21 4-4-4-4\"/><path d=\"M20 17H4\"/>"};
+const pages={home:'工作台',market:'市场行情',calc:'利润测算',bid:'智能竞价',dispatch:'调运申报',review:'结算复盘'},icons=['LayoutDashboard','ChartNoAxesCombined','Calculator','Gavel','Truck','ClipboardCheck']
+const I=k=>'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+vectors[k]+'</svg>'
+const farms=['青禾牧业','丰源养殖场','兴安农牧','北辰牧业','金穗农场','恒丰牧业','盛达养殖场','绿野农牧','裕丰农场','安牧养殖场','华盛牧业','兴达农牧']
+const batches=farms.map((farm,i)=>({farm,id:'ZY-1224-'+String(i+1).padStart(3,'0'),area:['内蒙古','河北','河南'][i%3],n:[150,320,280,450,260,190,380,300,260,400,320,290][i],price:[12.08,12.16,12.12,12.02,12.18,12.09,12.06,12.13,12.05,12.11,12.14,12.11][i],kg:[120,118,122,116,119,121][i%6]}))
+let state=JSON.parse(localStorage.getItem('hemu_v1')||'null')||{batch:batches[0]},page='home',area='全部地区',days=7,timer
+const money=n=>Number(n).toFixed(2),num=n=>n.toLocaleString('en-US'),save=()=>{state.ships??={};state.ships[state.batch.id]=state.ship;localStorage.setItem('hemu_v1',JSON.stringify(state))}
+function toast(t){msg.textContent=t;clearTimeout(timer);timer=setTimeout(()=>msg.textContent='',2600)}
+const dlg=document.querySelector('dialog')
+function modal(title,s){dlg.innerHTML='<div class="between"><h2>'+title+'</h2><button class="link" onclick="dlg.close()">关闭</button></div><br>'+s;dlg.showModal()}
+function settings(){modal('系统设置','<p>本地演示版 · 数据仅保存在当前浏览器。</p><br><label><input type="checkbox" '+(state.compact?'checked':'')+' onchange="state.compact=this.checked;save();render()"> 工作台显示全部批次</label><br><br><button onclick="if(confirm(\'清空本地演示记录并恢复默认批次？\')){localStorage.removeItem(\'hemu_v1\');location.reload()}">重置演示数据</button>')}
+function go(p){page=p;document.body.classList.remove('open');render();window.scrollTo(0,0)}
+function choose(id){if(state.batch.id!==id){state.batch=batches.find(b=>b.id===id);state.confirmed=flowLock(id)?id:null;state.ship=state.ships?.[id]||null;save()}go('calc')}
+function flowLock(id){return state.flows?.[id]?.lock}
+function graph(vals,color,small=false){
+let w=small?76:560,h=small?32:185,lo=small?Math.min(...vals):Math.floor((Math.min(...vals)-.02)*10)/10,hi=small?Math.max(...vals):lo+.4
+let X=i=>small?i*w/(vals.length-1):49+i*490/(vals.length-1),Y=v=>small?28-(v-lo)*23/(hi-lo):153-(v-lo)*138/(hi-lo)
+let path=vals.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join(' '),id='g'+color.slice(1)+(small?'s':'')
+return `<svg class="${small?'spark':''}" style="${small?'position:absolute;right:16px;bottom:20px;width:32%':'width:100%;display:block;margin-top:14px'}" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${color}" stop-opacity=".22"/><stop offset="1" stop-color="${color}" stop-opacity=".01"/></linearGradient></defs>
+${small?'':[0,1,2,3,4].map(i=>`<path d="M49 ${15+i*34.5}H539" stroke="#dfe9e6" stroke-dasharray="4 4"/><text x="0" y="${19+i*34.5}" fill="#788a85" font-size="11">${money(hi-i*.1)}</text>`).join('')}
+<path d="${path} L${X(vals.length-1)} ${small?32:153} H${X(0)}Z" fill="url(#${id})"/><path d="${path}" fill="none" stroke="${color}" stroke-width="${small?1.7:2.6}" stroke-linejoin="round"/>
+${small?'':vals.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="4" stroke="${color}" stroke-width="2" fill="white"><title>${money(v)} 元/kg</title></circle>${vals.length===7||i%2===1?`<text x="${X(i)}" y="179" text-anchor="middle" font-size="11" fill="#788a85">12/${25-vals.length+i}</text>`:''}`).join('')}</svg>`}
+const total=a=>a.reduce((s,b)=>s+b.n,0),avg=a=>a.reduce((s,b)=>s+b.n*b.kg*b.price,0)/a.reduce((s,b)=>s+b.n*b.kg,0)
+function dashboard(){
+const m=page==='market',regions=['内蒙古','河北','河南'],a=batches.filter(b=>area==='全部地区'||b.area===area),trend=[-.18,-.21,-.13,-.15,-.09,-.12,-.1,-.14,-.08,-.11,-.02,-.04,.03,0].slice(-days).map(v=>avg(a)+v)
+const cards=[['样本供应量',num(total(a)),'头','Boxes','#008963','覆盖 '+new Set(a.map(b=>b.area)).size+' 个地区',[2,3,2,5,4,6,5,7]],['加权平均价',money(avg(a)),'元/kg','ChartSpline','#437cdc','较昨日 ↓ 0.03',trend],['当前预计利润',num(+money(flowMath(flowData()).profit)),'元','Wallet','#c58725',state.batch.id,[1,3,2,4,3,6,5,7]],['待调运数量',num(batches.reduce((v,b)=>v+(flowLock(b.id)?state.flows[b.id].lock.n-(state.ships?.[b.id]?.n||0):0),0)),'头','Truck','#8060ce','已确认采购',[1,4,3,5,2,3,2,2]]]
+const marketCards=regions.map(r=>{
+const rows=batches.filter(b=>b.area===r),min=Math.min(...rows.map(b=>b.price))
+return `<button style="display:block;text-align:left;border-color:${area===r?'#008763':'#dfeae6'}" class="panel" onclick="area=area==='${r}'?'全部地区':'${r}';render()"><div class="between"><h2>${r}</h2><span class="pill">${num(total(rows))} 头</span></div><div style="margin:10px 0"><b style="font:600 26px Arial">${money(avg(rows))}</b> 元/kg <small class="muted">加权均价</small></div><div class="bar"><div style="width:${total(rows)/14}%;background:#0ca782"></div></div><div class="between muted" style="margin-top:12px"><span>最低报价 ${money(min)}</span><span>${rows.length} 家供应商</span></div></button>`}).join('')
+return `${m?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-bottom:18px">${marketCards}</div>`:`<div class="metrics">${cards.map(([name,val,u,ic,c,sub,vs],i)=>`<div class="panel metric"><div class="flex"><span class="badge" style="background:${c}14;color:${c}">${I(ic)}</span>${name}</div><div><strong>${val}</strong> ${u}</div><small class="muted">${sub}</small>${i<2?graph(vs,c,true):''}</div>`).join('')}</div>
+<div class="plots"><div class="panel"><div class="between"><h2>生猪价格走势 <small class="muted" style="font-weight:400;font-size:12px">　元/kg</small></h2><div class="seg">${[7,14].map(d=>`<button class="${days===d?'on':''}" onclick="days=${d};render()">近${d}天</button>`).join('')}</div></div>${graph(trend,'#00966d')}</div>
+<div class="panel"><div class="between"><h2>地区供应分布</h2><span class="muted">单位 · 头</span></div><div style="display:flex;gap:22px;align-items:center;margin:24px 0 18px"><div style="width:104px;height:104px;border-radius:50%;background:conic-gradient(#008762 0 38.333%,#4abca3 38.333% 71.667%,#f0bb64 71.667%);display:grid;place-items:center"><div style="background:white;border-radius:50%;width:76px;height:76px;display:grid;place-content:center;text-align:center"><b style="font-size:19px">3,600</b><small class="muted">总供应</small></div></div><div style="flex:1">${regions.map((r,i)=>`<div class="between" style="margin:7px 0;cursor:pointer" onclick="area='${r}';render()"><span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${['#008762','#4abca3','#f0bb64'][i]}"></i> ${r}</span><b>${num(total(batches.filter(b=>b.area===r)))}</b></div>`).join('')}</div></div><div style="border-top:1px solid #edf1ef;padding-top:14px" class="between"><span class="muted">所选地区供应占比</span><b class="green">${(total(a)/36).toFixed(1)}%</b></div></div></div>`}
+<div class="panel"><div class="between" style="margin-bottom:16px"><h2>采购批次 <span class="pill">${a.length} 批</span></h2>${m?'<input placeholder="搜索供应商或批次号" oninput="document.querySelectorAll(\'tbody tr\').forEach(r=>r.hidden=!r.textContent.includes(this.value))">':`<button class="link" onclick="go('market')">查看全部 ${I('ArrowRight')}</button>`}</div>
+<div class="scroll"><table><thead><tr>${['批次编号','供应商','地区','可购量（头）','均重（kg）','报价（元/kg）','状态','操作'].map(t=>'<th>'+t+'</th>').join('')}</tr></thead><tbody>${a.slice(0,m||state.compact?99:4).map(b=>`<tr><td>${b.id}</td><td><b>${b.farm}</b></td><td>${b.area}</td><td>${b.n}</td><td>${b.kg}</td><td><b>${money(b.price)}</b></td><td><span class="pill">${state.ships?.[b.id]?'已申报':flowLock(b.id)?'已采购':'可测算'}</span></td><td><button class="link" onclick="choose('${b.id}')">利润测算 ${I('ChevronRight')}</button></td></tr>`).join('')}</tbody></table></div></div>`
+}
+function flowData(){
+ const b=state.batch
+ state.flows??={}
+ return state.flows[b.id]??={n:b.n,kg:b.kg,buy:b.price,sell:12.5,loss:1,fee:2950,min:2000,cash:300000,history:[]}
+}
+function flowMath(x){
+ const weight=x.kg*x.n, arrival=weight*(1-x.loss/100), income=arrival*x.sell, spend=weight*x.buy
+ const profit=income-spend-x.fee, line=(income-x.fee-x.min)/weight, funds=x.cash/weight
+ const limit=Math.floor(Math.min(line,funds)*100+0.000001)/100
+ return {weight,arrival,income,spend,profit,line,funds,limit}
+}
+function flowChange(el){
+ if(!el.checkValidity()){el.reportValidity();document.getElementById('flowresult').style.visibility='hidden';return}
+ const x=flowData()
+ x[el.name]=+el.value
+ save()
+ document.getElementById('flowresult').style.visibility=[...document.querySelectorAll('.fx input')].every(e=>e.checkValidity())?'visible':'hidden'
+ document.getElementById('flowresult').innerHTML=flowResult(document.querySelector('.fx').dataset.page,x)
+}
+function flowStep(n){
+ const x=flowData()
+ x.buy=Math.max(0.01,Math.min(9999,Math.round(x.buy*100+n)/100))
+ save();render()
+}
+function flowAccept(){
+ const x=flowData(),m=flowMath(x)
+ if(x.buy>m.limit)return toast('当前报价超出限价')
+ if(x.lock&&!confirm('更新已保存的采购方案？原结算记录将保留在历史列表中。'))return
+ if(state.ship?.id===state.batch.id)state.ship=null
+ x.reviewCount=null
+ x.lock={...x,history:undefined,lock:undefined,records:undefined}
+ x.actual=+m.arrival.toFixed(2);x.final=x.sell;x.extra=x.fee
+ x.history.unshift([x.buy,m.profit])
+ state.confirmed=state.batch.id
+ save();go('dispatch')
+}
+function flowPart(x){
+ const n=state.ship?.id===state.batch.id?Math.min(state.ship.n,x.lock.n):x.reviewCount||x.lock.n
+ const part={...x.lock,n,fee:x.lock.fee*n/x.lock.n}
+ return part
+}
+function flowSettle(){
+ const x=flowData()
+ x.records??=[]
+ x.records.unshift([x.actual,x.final,x.extra,x.actual*x.final-x.extra-flowMath(flowPart(x)).spend,flowMath(flowPart(x)).profit])
+ save();render();toast('已保存本次结算记录')
+}
+function flowRow(label,value){return '<div class="fxrow"><span>'+label+'</span><strong>'+value+'</strong></div>'}
+function flowResult(page,x){
+ const fmt=v=>'¥ '+money(v),m=flowMath(x),row=flowRow
+ const metric=(txt,val,ok)=>'<div class="fxmetric '+(ok?'':'fxbad')+'">'+txt+'<div>'+val+'</div></div>'
+ if(page==='review'){
+ const z=flowMath(flowPart(x)),net=x.actual*x.final-z.spend-x.extra
+ return '<h3>盈亏对照</h3>'+metric('实际净利润（元）',fmt(net),net>=0)+row('预计净利润',fmt(z.profit))+row('重量差异影响',fmt((x.actual-z.arrival)*x.lock.sell))+row('售价差异影响',fmt((x.final-x.lock.sell)*x.actual))+row('费用差异影响',fmt(x.lock.fee-x.extra))+row('实际与预计差额',fmt(net-z.profit))+'<button class="primary" onclick="flowSettle()">保存结算记录</button>'
+ }
+ const ok=x.buy<=m.limit
+ const line=m.limit>0?fmt(m.limit)+' / kg':'无可行报价'
+ if(page==='calc')return '<h3>测算结果</h3>'+metric('预计净利润（元）',fmt(m.profit),ok)+row('预计到厂重量',money(m.arrival)+' kg')+row('销售收入',fmt(m.income))+row('采购货款',fmt(m.spend))+row('运输及其他费用',fmt(x.fee))+row('最高可报单价',line)+'<button class="primary" onclick="go(\'bid\')">进入智能竞价　→</button>'
+ const step=Math.round((m.limit-x.buy)*100)
+ return '<h3>报价评估</h3>'+metric(ok?'最高可报单价':'超出限价 · '+(m.funds<m.line?'可用资金不足':'利润低于底线'),line,ok)+row('预计利润',fmt(m.profit))+row('利润底线',fmt(x.min))+row('采购货款 / 可用资金',fmt(m.spend)+' / '+fmt(x.cash))+row('限制因素',m.funds<m.line?'可用资金':'最低利润')+'<p class="fxhint">'+(ok?step===0?'已达到限价，请勿继续加价。':'最多还能加价 '+step+' 次，每次 0.01 元/kg。':'请下调报价或返回测算页调整参数。')+'</p><button class="primary" onclick="flowAccept()" '+(ok?'':'disabled')+'>确认采购方案并申报　→</button>'
+}
+function flow(page){
+ const b=state.batch,x=flowData(),m=flowMath(x)
+ const field=(k,name,u,min=0,max=99999999,step=.01)=>`<label>${name}<span><input type="number" name="${k}" value="${x[k]}" min="${min}" max="${max}" step="${step}" required oninput="flowChange(this)">${u}</span></label>`
+ const css=`<style>
+ .fx{font-size:14px;color:#223d37}.fx h3{font-size:17px;margin:0 0 20px}.fx .fxhead,.fxrow,.fxsteps{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+ .fx .fxhead{margin-bottom:18px;padding:17px 22px}.fxhead b{margin-right:18px}.fxrow{padding:14px 0;border-bottom:1px solid #edf1ef;color:#60716b}.fxrow strong{font-variant-numeric:tabular-nums;color:#233831}
+ .fx label{display:block;color:#576861;font-size:13px}.fx label span{display:flex;align-items:center;gap:6px;white-space:nowrap;padding:0 12px;border:1px solid #dfe7e3;border-radius:8px;margin-top:9px;font-size:12px;color:#80918b}
+ .fx label span:focus-within{border-color:#139e73}.fx input{outline:none;background:none;border:0;width:100%;min-width:0;padding:12px 0;font-size:16px;color:#223d37}.fx input:invalid{color:#b73c2f}
+ .fxmetric{padding:22px;background:#e9f7f0;color:#087650;border-radius:12px}.fxmetric div{font-size:clamp(23px,2.3vw,34px);font-weight:650;margin-top:8px;font-variant-numeric:tabular-nums}
+ .fxbad{background:#fff1ed;color:#ba4324}.fx button.primary{justify-content:center;margin-top:20px;width:100%;padding:13px}.fx button:disabled{opacity:.45;cursor:not-allowed}
+ .fxhint{line-height:1.8;font-size:13px;background:#f5f8f7;padding:12px 16px;border-radius:8px;color:#596f67;margin:16px 0 0}
+ .fxsteps{justify-content:center;flex-wrap:nowrap;margin:35px 0}.fxsteps input{text-align:center;font-size:31px;font-weight:bold;max-width:180px}.fxsteps button{border:1px solid #d7e4df;border-radius:9px;padding:12px;color:#107652;background:white;white-space:nowrap}
+ .fx .fxlink{color:#087650;background:none;border:0;padding:3px}.fx .fxfields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(145px,42%)),1fr));gap:20px}
+ </style>`
+ const head=css+`<div class="fx" data-page="${page}"><div class="panel fxhead"><div><b>${b.farm}</b><span class="muted">${b.area}　·　${b.id}</span></div><button class="fxlink" onclick="go('market')">切换批次 ⇄</button></div>`
+ if(page==='review'&&!x.lock)return head+`<div class="panel" style="text-align:center;padding:56px"><h3>当前批次没有采购方案</h3><p class="muted">确认报价后，系统会保存当时的测算结果，供到厂结算时核对。</p><button class="primary" style="width:auto" onclick="go('bid')">前往智能竞价 →</button></div></div>`
+ let left='',bottom=''
+ if(page==='calc'){
+ left='<h3>采购与运输参数</h3><div class="fxfields">'+field('n','采购数量','头',1,b.n,1)+field('kg','平均重量','kg/头',.01,999)+field('buy','采购单价','元/kg',.01,9999)+field('sell','预计售价','元/kg',.01,9999)+field('loss','运输损耗率','%',0,99)+field('fee','运输及其他费用','元')+field('min','最低净利润','元')+field('cash','采购可用资金','元')+'</div><p class="fxhint">预计到厂重量按采购总重扣除运输损耗。净利润为销售收入减去采购货款和各项费用。</p>'
+ }else if(page==='bid'){
+ left=`<h3>模拟竞价</h3><div style="text-align:center;margin-top:30px" class="muted">当前报价（元/kg）</div><div class="fxsteps"><button onclick="flowStep(-1)">− 0.01</button><input aria-label="报价" type="number" min="0.01" max="9999" step=".01" name="buy" value="${Number(x.buy).toFixed(2)}" required oninput="flowChange(this)"><button onclick="flowStep(1)">＋ 0.01</button></div>${flowRow('采购规模',x.n+' 头 × '+x.kg+' kg')}${flowRow('每加价 0.01 元/kg，利润减少','¥ '+money(m.weight*.01))}<p class="fxhint">根据利润底线和资金上限分别计算最高报价，取较低值并向下保留两位小数。模拟操作不会向外部平台下单。</p><br><button class="fxlink" onclick="go('calc')">← 返回调整测算参数</button>`
+ if(x.history.length)bottom='<h3>已确认方案</h3>'+x.history.map(a=>flowRow('报价 '+money(a[0])+' 元/kg','预计利润 ¥ '+money(a[1]))).join('')
+ }else{
+ const part=flowPart(x),z=flowMath(part)
+ if(x.reviewCount!==part.n){
+  x.reviewCount=part.n;x.actual=+z.arrival.toFixed(2);x.extra=+part.fee.toFixed(2);save()
+ }
+ left='<h3>到厂实绩登记</h3>'+flowRow('确认采购',x.lock.n+' 头 · '+money(x.lock.buy)+' 元/kg')+flowRow('本次结算（按头数分摊费用）',part.n+' 头')+flowRow('预计到厂重量',money(z.arrival)+' kg')+'<br><div style="display:grid;gap:18px">'+field('actual','实际到厂净重','kg',.01)+field('final','实际销售单价','元/kg',.01,9999)+field('extra','实际运输及其他费用','元')+'</div>'
+ if(x.records?.length)bottom='<h3>结算记录 · 最新在前</h3>'+x.records.map(a=>flowRow(money(a[0])+' kg × '+money(a[1])+' 元/kg · 费用 '+money(a[2])+' 元','净利润 ¥ '+money(a[3])+'　差额 ¥ '+money(a[3]-a[4]))).join('')
+ }
+ return head+'<div class="grid2"><div class="panel">'+left+'</div><div class="panel" id="flowresult">'+flowResult(page,x)+'</div></div>'+(bottom?'<div class="panel" style="margin-top:18px">'+bottom+'</div>':'')+'</div>'
+}
+function routePlan(capacity, price) {
+  const b = state.batch;
+  const rows = [
+    {id:'乙 · 示范批次', price:12.65, n:100},
+    {id:b.id, price, n:+(flowData().lock?.n??b.n), own:true},
+    {id:'甲 · 示范批次', price:12.80, n:150}
+  ].sort((a,b)=>a.price-b.price);
+  let left=capacity;
+  for (const row of rows) {
+    row.got=Math.min(row.n,left);
+    left-=row.got;
+  }
+  return {rows,left,own:rows.find(r=>r.own),total:250+Number((flowData().lock?.n??b.n))};
+}
+function dispatch() {
+  const b=state.batch, old=state.ship?.id===b.id?state.ship:null;
+  const capacity=old?.capacity??130, price=old?.price??12.72;
+  const purchased=state.confirmed===b.id;
+  return `<style>
+  .dp-wrap{display:grid;gap:18px;color:#203b33}
+  .dp-wrap h3{font-size:17px;margin:0;font-weight:650}
+  .dp-head,.dp-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .dp-wrap small{font-weight:400;font-size:13px}
+  .dp-tag{font-size:12px;padding:5px 10px;background:#e6f6ee;color:#077655;border-radius:6px;white-space:nowrap}
+  .dp-form{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:20px;margin-top:22px}
+  .dp-form label{font-size:13px;color:#547065}
+  .dp-form input,.dp-form select{display:block;width:100%;box-sizing:border-box;font-size:15px;height:42px;background:white;color:#203b33;border:1px solid #dce5df;border-radius:8px;padding:0 12px;margin-top:9px}
+  .dp-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}
+  .dp-metrics div{background:#f5f8f7;padding:15px 18px;border-radius:10px;font-size:13px}
+  .dp-metrics strong{font-size:25px;display:block;margin-top:6px;font-weight:600;font-variant-numeric:tabular-nums}
+  .dp-bar{height:8px;background:#edf2f0;border-radius:8px;display:flex;overflow:hidden;gap:2px}
+  .dp-caption{margin:10px 0 22px;font-size:13px;line-height:1.7}
+  .dp-actions{margin-top:20px}
+  .dp-actions .muted{max-width:65%;font-size:13px}
+  .dp-wrap button:disabled{opacity:.55;cursor:not-allowed}
+  .dp-wrap table{width:100%;white-space:nowrap}
+  .dp-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}
+  @media(max-width:800px){.dp-form{grid-template-columns:1fr}.dp-metrics{grid-template-columns:repeat(2,1fr)}.dp-wrap,.dp-wrap .panel{min-width:0}.dp-actions .muted{max-width:none}}
+  </style><div class="dp-wrap">
+  <section class="panel">
+    <div class="dp-head"><h3>接收计划</h3><span class="dp-tag">${b.farm} · ${b.id} · ${purchased?'已采购':'采购前预演'}</span></div>
+    <div class="dp-form" oninput="refreshRoute()">
+      <label>接收单位<select id="dp-site">${['呼和浩特 · 城南屠宰场','包头 · 东河屠宰场','赤峰 · 松山屠宰场'].map(x=>`<option ${old?.destination===x?'selected':''}>${x}</option>`).join('')}</select></label>
+      <label>可接收容量（头）<input type="number" id="dp-cap" min="0" max="100000" step="1" required value="${capacity}"></label>
+      <label>本批申报价（元/kg）<input type="number" id="dp-price" min="0.01" max="999" step="0.01" required value="${price.toFixed(2)}"></label>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="dp-head"><h3>容量分配</h3><small class="muted">申报价从低到高 · 同价按申报先后</small></div>
+    <div id="dp-output" aria-live="polite">${routeOutput(capacity,price,old?.destination??'呼和浩特 · 城南屠宰场')}</div>
+  </section></div>`;
+}
+function routeOutput(capacity,price,destination) {
+  const {rows,left,own,total}=routePlan(capacity,price);
+  const purchased=state.confirmed===state.batch.id;
+  const old=state.ship;
+  const done=purchased&&old?.id===state.batch.id&&old.price===price&&old.capacity===capacity&&old.destination===destination&&old.n===own.got;
+  const color=r=>r.own?'#0b956c':r.price===12.65?'#7a9bc2':'#dbad62';
+  const note=own.got===0?'容量已被占用或为零，请调整接收计划。':own.got<own.n?`本批可调运 ${own.got} 头，剩余 ${own.n-own.got} 头待安排。`:'本批可全部接收。';
+  return `<div class="dp-metrics">${[['申请总量',total],['已分配',capacity-left],['剩余容量',left],['本批分配',own.got]].map(([k,n],i)=>`<div>${k}<strong class="${i===3?'green':''}">${n} <small>头</small></strong></div>`).join('')}</div>
+  <div class="dp-bar">${rows.filter(r=>r.got).map(r=>`<i style="background:${color(r)};width:${r.got/capacity*100}%"></i>`).join('')}</div>
+  <div class="dp-caption muted">接收容量使用率 ${capacity?(100-100*left/capacity).toFixed(1)+'%':'—'}　·　${note}</div>
+  <div style="overflow-x:auto"><table><thead><tr><th>申报批次</th><th>申报价（元/kg）</th><th>申请（头）</th><th>分配（头）</th><th>待安排（头）</th><th>状态</th></tr></thead>
+  <tbody>${rows.map(r=>`<tr style="${r.own?'background:#f1fbf6':''}"><td><span class="dp-dot" style="background:${color(r)}"></span>${r.id}${r.own?' · 本批':''}</td><td>${r.price.toFixed(2)}</td><td>${r.n}</td><td><b>${r.got}</b></td><td>${r.n-r.got}</td><td><span class="dp-tag" style="${!r.got?'background:#eef1f3;color:#687682':r.got<r.n?'background:#fff4df;color:#a5690c':''}">${!r.got?'等待分配':r.got<r.n?'部分分配':'全部分配'}</span></td></tr>`).join('')}</tbody></table></div>
+  <div class="dp-actions"><span class="muted">${done?'已保存模拟申报记录。':!purchased?'当前仅供试算，请先在智能竞价中确认采购。':'仅保存本批模拟结果，不向接收单位发送申报。'}</span>
+  ${purchased?`<button class="primary" ${own.got?'':'disabled'} onclick="refreshRoute(true)">${done?'查看结算复盘':'确认分配并复盘'} →</button>`:`<button class="primary" onclick="go('bid')">前往智能竞价 →</button>`}</div>`;
+}
+function refreshRoute(commit=false) {
+  const cap=document.getElementById('dp-cap'), offer=document.getElementById('dp-price');
+  const out=document.getElementById('dp-output'), destination=document.getElementById('dp-site').value;
+  if(!cap.validity.valid||!offer.validity.valid) {
+    out.innerHTML='<p class="red">容量请输入 0 至 100000 的整数，申报价请输入 0.01 至 999 之间的金额，最多两位小数。</p>';
+    return;
+  }
+  const capacity=cap.valueAsNumber, price=offer.valueAsNumber;
+  out.innerHTML=routeOutput(capacity,price,destination);
+  if(commit&&state.confirmed===state.batch.id) {
+    const n=routePlan(capacity,price).own.got;
+    if(!n)return;
+    state.ship={id:state.batch.id,n,capacity,price,destination};
+    save();go('review');toast('本批已模拟分配 '+n+' 头');
+  }
+}
+function render(){
+document.querySelector('aside').innerHTML=`<div class="brand"><svg width="39" height="39" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#75e6af"/><path d="M8 23Q8 13 19 13L26 9V15L31 19H34V26H30L27 31H23V28H16V31H12V28Q8 26 8 23M8 21Q4 21 5 17" fill="none" stroke="#103f36" stroke-width="2.4" stroke-linejoin="round"/><circle cx="25" cy="20" r="1.5" fill="#103f36"/></svg><div>禾牧智运<small>HEMU SMART</small></div></div>${Object.keys(pages).map((p,i)=>(i===0?'<small class="label">总览</small>':i===1?'<small class="label">业务管理</small>':'')+`<button class="${p===page?'active':''}" onclick="go('${p}')">${I(icons[i])}${pages[p]}</button>`).join('')}<div class="bottom"><button onclick="document.body.classList.remove('open');settings()">${I('Settings')}系统设置</button><div class="profile"><span class="avatar">金</span><div>金鸣起<br><small style="color:#9ec3b7">采购管理员</small></div></div></div>`
+document.querySelector('header').innerHTML=`<div class="flex"><button class="mobile" onclick="document.body.classList.add('open')">☰</button><span class="desktop muted">生猪智能调运系统　 / </span>${pages[page]}</div><div class="flex"><span class="muted desktop">${I('CalendarDays')}　2026年12月24日</span><span class="pill">●　模拟数据</span><button class="link" aria-label="通知" onclick="modal('批次通知',state.batch.id+' · '+(state.ship?'已完成申报，可登记到厂实绩':state.confirmed?'已确认采购，请安排调运':'待测算与确认采购'))">${I('Bell')}</button></div>`
+view.innerHTML=`<div class="between" style="margin-bottom:20px;gap:12px"><h1>${page==='home'?'采购工作台':pages[page]}</h1>${['home','market'].includes(page)?`<div class="flex"><select aria-label="地区" onchange="area=this.value;render()">${['全部地区','内蒙古','河北','河南'].map(r=>'<option '+(r===area?'selected':'')+'>'+r+'</option>').join('')}</select><button class="primary" onclick="go('calc')">${I('Calculator')}快速测算</button></div>`:page!=='dispatch'?'':`<button onclick="go('market')">${I('ArrowLeftRight')}切换批次</button>`}</div>`+(['home','market'].includes(page)?dashboard():page==='dispatch'?dispatch():flow(page))
+}
+document.querySelector('main').addEventListener('click',e=>{if(!e.target.closest('.mobile'))document.body.classList.remove('open')})
+render()
+</script></body></html><!--ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
