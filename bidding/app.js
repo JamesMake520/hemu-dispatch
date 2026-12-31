@@ -39,7 +39,8 @@ function showState(response, dest, selected){
   $('connection').textContent='MySQL 已连接'+(['home','market'].includes(page)?'':' · 第 '+data.round_no+' 轮')
   $('reset').hidden=!['bid','dispatch','review'].includes(page)
   q('.links').innerHTML=Object.entries(routes).map(([id,[label,i]])=>
-    '<a href="#'+id+'" '+(page===id?'class="active" aria-current="page"':'')+'>'+icon(i)+label+'</a>').join('')
+    '<a href="#'+id+'" '+(page===id?'class="active" aria-current="page"':'')+'>'+icon(i)+label+'</a>').join('')+
+    '<a href="http://127.0.0.1:8000" target="_blank" rel="noopener" title="打开王诗雨独立测算复盘服务（FastAPI · 8000端口）">'+icon('ArrowLeftRight')+'测算复盘(独立版)</a>'
   $('content').replaceChildren()
   $('content').hidden=page==='bid'
   $('auction').hidden=page!=='bid'
@@ -86,10 +87,29 @@ async function send(action,input={},dest=page,selected=batch){
 }
 function go(dest){return send('state',{},dest,batch)}
 function choose(id){return send('state',{},'calc',batches.find(x=>x.id===id)||batches[0])}
+let incomingParams=(()=>{
+  const sp=new URLSearchParams(location.search)
+  if(sp.get('from')!=='calc-review')return null
+  const o={}
+  for(const k of ['platform','n','kg','sell','loss','fee','cash','min','price']){
+    const v=sp.get(k);if(v)o[k]=v
+  }
+  return Object.keys(o).length?o:null
+})()
 function route(){
   const [dest,id]=location.hash.slice(1).split('/')
   const selected=batches.find(x=>x.id===id)||batch||batches[0]
-  return send('state',{},Object.hasOwn(routes,dest)?dest:'home',selected)
+  return send('state',{},Object.hasOwn(routes,dest)?dest:'home',selected).then(ok=>{
+    if(ok&&incomingParams){
+      Object.assign(draft,incomingParams)
+      saveDraft()
+      incomingParams=null
+      if(page==='bid')bidView()
+      else renderPage(page)
+      toast('已从王诗雨测算复盘模块导入采购参数')
+    }
+    return ok
+  })
 }
 $('connection').onclick=route
 addEventListener('hashchange',route)

@@ -49,7 +49,9 @@ q('.rule').textContent={天邦:'半暗标 · 限 3 次，按分报价，不延�
 $('time').textContent=String(Math.floor(x.s/60)).padStart(2,'0')+':'+String(x.s%60).padStart(2,'0')
 q('.notice').className='notice'+(x.why?' bad':'')
 q('.notice').textContent=x.why||((x.max-Number(x.raw))<.009999?'已接近限价 · 再加一分将超限':'允许出价 · 还可加 '+(x.max-Number(x.raw)).toFixed(x.d)+' 元/kg')
-q('.summary').innerHTML=[['采购货款','¥ '+fmt(x.buy)],['预计到厂收入','¥ '+fmt(x.income)],['出价后余时',x.why?'—':x.next+' 秒']].map(([k,v])=>'<div>'+k+'<b>'+(x.valid?v:'—')+'</b></div>').join('')
+const left=x.t?Math.max(0,3-x.c):null
+const quotaText=x.t?(left>0?'剩余 '+left+' 次（共 3 次）':'已用完（0 / 3 次）'):'不限次数（已报 '+x.c+' 次）'
+q('.summary').innerHTML=[['采购货款','¥ '+fmt(x.buy)],['预计到厂收入','¥ '+fmt(x.income)],['剩余报价次数',quotaText,x.t&&left===0],['出价后余时',x.why?'—':x.next+' 秒']].map(([k,v,bad])=>'<div>'+k+'<b'+(bad?' style="color:var(--bad)"':'')+'>'+(x.valid?v:'—')+'</b></div>').join('')
 $('submitBid').disabled=!!x.why||busy||revision===null;chart(x)
 const {valid,w,income,base}=x
 $('formula').textContent=valid?'总重 '+fmt(w)+' kg，预计收入 '+fmt(income)+' 元。利润限价 '+((base-num('min'))/w).toFixed(5)+' 元/kg，资金限价 '+(num('cash')/w).toFixed(5)+' 元/kg。':'请先完善输入。'

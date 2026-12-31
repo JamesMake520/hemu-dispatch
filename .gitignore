@@ -10,4 +10,8 @@ init.sql
 data/
 测试记录.md
 *.zip
+*.db
+__pycache__/
+*.pyc
+.pytest_cache/
 
